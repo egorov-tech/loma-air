@@ -1,8 +1,34 @@
 # Loma Air: AC repair page for Tucson, AZ
 
-A landing page for a fictional HVAC company, built with Astro and three.js. [Open the demo](https://egorov-tech.github.io/loma-air/ac-repair/tucson-az/).
+A landing page for a fictional HVAC company, built from scratch with Astro and three.js. [По-русски](README.ru.md)
+
+**Open the demo: https://egorov-tech.github.io/loma-air/ac-repair/tucson-az/**
+
+![The AC unit taken apart, with a price next to every part](docs/parts.jpg)
 
 The page opens at 104° and cools down as you scroll. The outdoor unit comes apart, each part shows its price, and the symptom you pick leads to a close-up of the likely fault. The booking form waits at 74° with that symptom filled in.
+
+## How it came about
+
+It started with a freelance brief: a city page for an American AC repair company. My first version was tidy and forgettable, with text on the left and a picture on the right. I decided to find out what this page should look like at its best, and rebuilt it.
+
+I looked at strong product sites and took one idea from each:
+
+- [Oryzo](https://oryzo.ai/): the object stays in the center and turns as you scroll.
+- [Impulse](https://www.impulselabs.com/): callouts point straight at the parts.
+- [Jetson](https://jetsonhome.com/): huge type sits behind the product.
+
+Then I tied them to the customer's real question: what broke, and how much will it cost? This is my own concept, not a commissioned site.
+
+![Close-up of the fan motor with the likely cause, price and repair time](docs/fault.jpg)
+
+## Try it in a minute
+
+1. Press **See inside** and choose **Fan motor**.
+2. Read the cause and price, then press **Book a visit for this**. The form already knows the problem.
+3. Go back and pick **Ice on the pipe**. The camera moves to another part and the request changes with it.
+
+## Run it
 
 ```
 npm install
