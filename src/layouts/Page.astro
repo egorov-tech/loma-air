@@ -74,7 +74,7 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
       const hero = document.querySelector('.hero')!;
       const refresh = () => bar.classList.toggle('away',
         hero.getBoundingClientRect().bottom > 0 || book.getBoundingClientRect().top < innerHeight ||
-        document.activeElement?.tagName === 'INPUT');
+        !!document.activeElement?.matches('input:not([type=radio]), select'));
       document.addEventListener('focusin', refresh);
       document.addEventListener('focusout', refresh);
       const observer = new IntersectionObserver(refresh);

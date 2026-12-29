@@ -84,7 +84,7 @@ const fields = [
     const bad = inputs.filter((i) => !check(i));
     if (bad.length) return bad[0].focus();
     const problem = form.querySelector('select')!;
-    document.querySelector('#recap')!.textContent = [problem.value && problem.selectedOptions[0].text, 'ZIP ' + inputs[2].value.trim()].filter(Boolean).join(' · ');
+    document.querySelector('#recap')!.textContent = [problem.value && problem.selectedOptions[0].text, 'ZIP ' + inputs[2].value.trim()].filter(Boolean).join(', ');
     form.hidden = true;
     done.hidden = false;
     done.focus();

@@ -11,6 +11,7 @@ export function getStaticPaths() {
   return pages.map((page) => ({ params: { city: page.slug }, props: { page } }));
 }
 const { page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
 const steps = [
   { t: 'You call or send the form', d: 'We ask what the system is doing and agree on a two-hour window.' },
@@ -46,14 +47,12 @@ const questions = [
 
   <section class="local">
     <div class="wrap local-in">
-      <div><h2>{page.localTitle}</h2>
-        <svg class="desert" viewBox="0 0 420 140" aria-hidden="true">
-          <circle cx="285" cy="68" r="52" fill="#ffb57d"/>
-          <path fill="#528881" d="M0 110 64 77 103 86 177 40 242 75 256 70 308 95 370 65 420 82V140H0Z"/>
-          <path fill="#28595a" d="M0 118 36 96 65 100 149 77 235 116 327 94 362 99 420 87V140H0Z"/>
-          <path d="M74 139V25M74 75Q52 75 52 54V42M74 98Q97 98 97 76V61M356 140V76M356 108Q342 108 342 94V90" stroke="#f9f7f0" stroke-width="8" fill="none" stroke-linecap="round"/>
-        </svg></div>
-      <div>{page.localText.map((t) => <p>{t}</p>)}</div>
+      <div>
+        <h2>{page.localTitle}</h2>
+        {page.localText.map((t) => <p>{t}</p>)}
+      </div>
+      <img class="open-unit" src={base+'coil.webp'} width="960" height="720" loading="lazy" decoding="async"
+          alt="Outdoor unit with its front panel removed and the coil marked in red" />
     </div>
   </section>
 

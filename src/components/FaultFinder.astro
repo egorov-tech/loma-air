@@ -17,11 +17,10 @@ const icons: Record<string,string> = {
 <section class="hero" aria-label="AC service and interactive system guide">
   <div class="wrap showcase">
     <div class="intro">
-      <p class="eyebrow">{page.city}, {page.state} · Residential service</p>
       <h1>{page.heading}</h1>
       <p>{page.intro.replace('{fee}',page.visitFee)}</p>
       <div class="actions">
-        <a class="btn" href="#book">Book a visit <span aria-hidden="true">↗</span></a>
+        <a class="btn" href="#book">Book a visit</a>
         <a class="btn line" href="#prices">See repair costs</a>
       </div>
     </div>
@@ -141,5 +140,7 @@ const icons: Record<string,string> = {
   });
   explore.addEventListener('click', () => display(view === 'inside' ? null : 'inside'));
   explore.hidden = false;
-
+  // Fetch the model as soon as someone reaches for it, so the first tap waits less.
+  const warm = () => void import('../scripts/scene').catch(() => {});
+  [stage, root.querySelector('.choices')!].forEach((el) => el.addEventListener('pointerover', warm, { once: true }));
 </script>

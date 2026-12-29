@@ -22,6 +22,6 @@ For subdirectory hosting set `BASE_URL` to the actual mount path including leadi
 
 City-specific copy, diagnostic fee and service ZIP codes live in `src/data/pages.ts`. Adding a city generates a separate route. Fault data and price ranges live in `src/data/faults.ts`. The table and finder share the same data.
 
-The first frame uses responsive WebP stills rendered from the procedural Three.js model in `src/scripts/scene.ts`. Regenerate the stills after changing the default camera or geometry. Only a model interaction loads Three.js. The scene renders during transitions and on resize, respects reduced motion and falls back to a highlighted SVG diagram if WebGL is unavailable. The content, table, ZIP list and FAQ remain readable without JavaScript.
+The first frame and the open unit further down are WebP stills rendered from the procedural Three.js model in `src/scripts/scene.ts`. Regenerate the stills after changing the default camera or geometry. Three.js loads only when a visitor reaches for the model or a symptom. The scene renders during transitions and on resize, respects reduced motion and falls back to a highlighted SVG diagram if WebGL is unavailable. The content, table, ZIP list and FAQ remain readable without JavaScript.
 
 For a real deployment, replace sample claims, pricing and contacts, review the copy with the contractor, implement secure submission and consent, then revisit the indexing policy.

@@ -6,7 +6,7 @@ type View = { at: [number, number, number]; from: [number, number, number] };
 
 /** Where the camera stands for each fault. `null` is the whole yard. */
 const VIEWS: Record<Part | 'all' | 'inside', View> = {
-  all: { at: [-0.06, 0.85, 0], from: [-2.7, 2.95, 4.65] },
+  all: { at: [-0.52, 0.85, 0], from: [-3.1, 2.95, 4.65] },
   inside: { at: [-0.3, 0.9, 0], from: [0.85, 1.95, 4.9] },
   capacitor: { at: [0.32, 0.98, 0.3], from: [-0.2, 1.65, 3.5] },
   fan: { at: [0, 1.75, 0], from: [-0.9, 4.1, 2.65] },
