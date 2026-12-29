@@ -1,0 +1,62 @@
+---
+import Page from '../../layouts/Page.astro';
+import FaultFinder from '../../components/FaultFinder.astro';
+import AreaCheck from '../../components/AreaCheck.astro';
+import BookingForm from '../../components/BookingForm.astro';
+import { pages } from '../../data/pages';
+import { faults } from '../../data/faults';
+import { company } from '../../data/company';
+
+export function getStaticPaths() {
+  return pages.map((page) => ({ params: { city: page.slug }, props: { page } }));
+}
+const { page } = Astro.props;
+
+const steps = [
+  { t: 'You call or send the form', d: 'We ask what the system is doing and agree on a two-hour window.' },
+  { t: 'We find the fault', d: 'The technician tests the system and shows you the failed part.' },
+  { t: 'You get a written price', d: 'It covers parts and labor. If you say no, you pay only for the visit.' },
+  { t: 'We repair it and test it', d: 'We measure the air temperature at the vent before we leave.' },
+];
+const questions = [
+  { q: 'Can I keep the AC running until you arrive?', a: 'Turn it off if you see ice, water or sparks, smell burning, or hear grinding. If you smell burning, switch off the breaker too. If you see smoke or fire, leave the house and call 911.' },
+  { q: 'Is it better to repair or replace?', a: 'We give you both numbers when the repair costs more than a third of a new system. The choice stays with you.' },
+  { q: 'What does the repair warranty cover?', a: 'The part we installed and our labor, for one year. If the same part fails, we come back at no charge.' },
+  { q: 'Do you work on every brand?', a: 'We repair most home split systems and rooftop units. Tell us the brand and model from the label when you call.' },
+];
+---
+<Page title={page.title} description={page.description}>
+  <FaultFinder faults={faults} page={page} />
+
+  <section class="wrap prices" id="prices">
+    <div>
+      <h2>What repairs usually cost</h2>
+      <p>The visit is {page.visitFee}. It comes off the bill when we do the repair.</p>
+    </div>
+    <table>
+      <thead><tr><th scope="col">Repair</th><th scope="col">Usual price</th></tr></thead>
+      <tbody>{faults.map((f) => (<tr><th scope="row">{f.cause}</th><td>{f.price}</td></tr>))}</tbody>
+    </table>
+  </section>
+
+  <section class="wrap visit">
+    <h2>How a visit goes</h2>
+    <ol>{steps.map((s) => (<li><h3>{s.t}</h3><p>{s.d}</p></li>))}</ol>
+  </section>
+
+  <section class="local">
+    <div class="wrap local-in">
+      <h2>{page.localTitle}</h2>
+      <div>{page.localText.map((t) => <p>{t}</p>)}</div>
+    </div>
+  </section>
+
+  <AreaCheck page={page} phone={company.phone} />
+
+  <section class="wrap faq" id="questions">
+    <h2>Questions people ask</h2>
+    <div>{questions.map((x) => (<details><summary>{x.q}</summary><p>{x.a}</p></details>))}</div>
+  </section>
+
+  <BookingForm faults={faults} visitFee={page.visitFee} />
+</Page>

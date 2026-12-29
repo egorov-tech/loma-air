@@ -1,0 +1,46 @@
+---
+import type { CityPage } from '../data/pages';
+interface Props { page: CityPage; phone: string }
+const { page, phone } = Astro.props;
+---
+<section class="wrap area" id="area" data-zips={page.areas.flatMap((a) => a.zips).join(' ')} data-phone={phone}>
+  <div>
+    <h2>Do we come to you?</h2>
+    <form class="zip" novalidate>
+      <label for="zip">Your ZIP code</label>
+      <div class="zip-row">
+        <input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" aria-describedby="zip-out" />
+        <button class="btn dark" type="submit">Check</button>
+      </div>
+      <p id="zip-out" role="status"></p>
+    </form>
+  </div>
+  <dl class="areas">
+    {page.areas.map((a) => (<div><dt>{a.name}</dt><dd>{a.zips.join(', ')}</dd></div>))}
+  </dl>
+</section>
+<script>
+  const area = document.querySelector<HTMLElement>('.area')!;
+  const zips = area.dataset.zips!.split(' ');
+  const input = area.querySelector<HTMLInputElement>('#zip')!;
+  const out = area.querySelector<HTMLElement>('#zip-out')!;
+  area.querySelector('form')!.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = input.value.trim();
+    const valid = /^\d{5}$/.test(v);
+    input.setAttribute('aria-invalid', String(!valid));
+    if (!valid) {
+      out.textContent = 'Enter a five-digit ZIP code, for example 85719.';
+      input.focus();
+      return;
+    }
+    const yes = zips.includes(v);
+    out.textContent = yes
+      ? `Yes, we work in ${v}. You can book a visit below.`
+      : `${v} is outside our regular area. Call ${area.dataset.phone} and we will tell you if we can make the trip.`;
+    if (yes) {
+      const z = document.querySelector<HTMLInputElement>('#b-zip');
+      if (z && !z.value) z.value = v;
+    }
+  });
+</script>

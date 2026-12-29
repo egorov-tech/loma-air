@@ -1,0 +1,97 @@
+---
+import type { Fault } from '../data/faults';
+import type { CityPage } from '../data/pages';
+import { company } from '../data/company';
+import SystemDrawing from './SystemDrawing.astro';
+interface Props { faults: Fault[]; page: CityPage }
+const { faults, page } = Astro.props;
+---
+<section class="hero" aria-label="Find the fault">
+  <div class="stage">
+    <SystemDrawing />
+    <canvas aria-hidden="true"></canvas>
+  </div>
+
+  <div class="wrap copy">
+    <div class="intro">
+      <h1>{page.heading}</h1>
+      <p>{page.intro}</p>
+      <div class="actions">
+        <a class="btn" href={`tel:${company.tel}`}>Call {company.phone}</a>
+        <a class="btn line" href="#book">Book a visit</a>
+      </div>
+    </div>
+    <div class="answers" aria-live="polite">
+      {faults.map((f) => (
+        <article data-fault={f.id} hidden>
+          <p class="likely">Often the cause is</p>
+          <h2>{f.cause}</h2>
+          <p>{f.why}</p>
+          <p><strong>Before you call.</strong> {f.checkFirst}</p>
+          <dl>
+            <div><dt>Usual price</dt><dd>{f.price}</dd></div>
+            <div><dt>Time on site</dt><dd>{f.time}</dd></div>
+          </dl>
+          <div class="actions">
+            <a class="btn" href="#book">Book this repair</a>
+            <button class="btn line back" type="button">Show the whole system</button>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <fieldset class="ask">
+    <div class="wrap ask-in">
+      <legend>What is your AC doing?</legend>
+      <div class="choices">
+        {faults.map((f) => (
+          <label>
+            <input type="radio" name="symptom" value={f.id} data-part={f.part} autocomplete="off" />
+            <span>{f.symptom}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  </fieldset>
+</section>
+<script>
+  import type { Part } from '../data/faults';
+  const root = document.querySelector<HTMLElement>('.hero')!;
+  const canvas = root.querySelector('canvas')!;
+  const inputs = [...root.querySelectorAll<HTMLInputElement>('input[name="symptom"]')];
+  const wide = matchMedia('(min-width: 960px)');
+  let scene: { show(p: Part | null): void } | undefined;
+
+  const show = (input?: HTMLInputElement) => {
+    root.dataset.part = input?.dataset.part ?? '';
+    root.classList.toggle('found', !!input);
+    root.querySelectorAll<HTMLElement>('[data-fault]').forEach((a) => (a.hidden = a.dataset.fault !== input?.value));
+    const select = document.querySelector<HTMLSelectElement>('#problem');
+    if (select) select.value = input?.value ?? '';
+    scene?.show((input?.dataset.part as Part) ?? null);
+  };
+  inputs.forEach((i) => i.addEventListener('change', () => show(i)));
+  root.querySelectorAll('.back').forEach((b) =>
+    b.addEventListener('click', () => {
+      const was = inputs.find((i) => i.checked);
+      inputs.forEach((i) => (i.checked = false));
+      show();
+      was?.focus({ preventScroll: true });
+    }),
+  );
+
+  /* The drawing stays if WebGL is missing or the chunk fails to load. */
+  const load = async () => {
+    try {
+      const { createScene } = await import('../scripts/scene');
+      scene = createScene(canvas, { wide: () => wide.matches, still: matchMedia('(prefers-reduced-motion: reduce)').matches });
+      root.classList.add('live');
+      const now = inputs.find((i) => i.checked);
+      if (now) show(now);
+    } catch (e) {
+      console.info('3D view is not available, showing the drawing.', e);
+    }
+  };
+  requestAnimationFrame(() => setTimeout(load, 0));
+</script>
