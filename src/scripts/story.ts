@@ -66,34 +66,45 @@ const formPick = $<HTMLSelectElement>('#problem');
 let fault: Part = faults[0].part;
 let hovered: Part | null = null;
 let still: HTMLImageElement | null = null;
+function updateForm(part: Part) {
+  formPick.value = part;
+  // Reopen a previous preview so a new selection cannot show the old request.
+  formPick.dispatchEvent(new Event('change', { bubbles: true }));
+}
 function choose(part: Part, intoForm = true) {
   const f = faults.find((x) => x.part === part)!;
   fault = part;
   finder.value = part;
-  if (intoForm) formPick.value = part;
+  if (intoForm) updateForm(part);
   $('#fault-title').textContent = f.title;
   $('#fault-why').textContent = f.why;
   $('#fault-price').textContent = f.price;
   $('#fault-time').textContent = f.time;
-  if (still?.src) still.src = still.dataset.src!.replace('capacitor', part);
+  $('#fault-summary').textContent = f.price + ', ' + f.time;
+  if (still) setStill(still, part);
   tweenFrom();
   wake();
 }
-let focusFault = false;
-function open(part: Part) {
-  choose(part);
-  focusFault = true;
-  const top = story.getBoundingClientRect().top + scrollY + (story.offsetHeight - innerHeight) * 0.95;
+let destination: 1 | 2 | null = null;
+function goToChapter(next: 1 | 2) {
+  destination = next;
+  const progress = next === 1 ? PARTS[0] : 0.95;
+  const top = story.getBoundingClientRect().top + scrollY + (story.offsetHeight - pin.offsetHeight) * progress;
   scrollTo({ top, behavior: calm.matches ? 'instant' : 'smooth' });
   wake();
 }
+function open(part: Part) {
+  choose(part);
+  goToChapter(2);
+}
+$('#explore').addEventListener('click', () => goToChapter(1));
 pin.querySelectorAll<HTMLButtonElement>('[data-part]').forEach((b) => b.addEventListener('click', () => open(b.dataset.part as Part)));
 heroPick.addEventListener('change', () => {
   if (heroPick.value) open(heroPick.value as Part);
   heroPick.value = '';
 });
 finder.addEventListener('change', () => choose(finder.value as Part));
-$('#book-this').addEventListener('click', () => (formPick.value = fault));
+$('#book-this').addEventListener('click', () => updateForm(fault));
 rows.forEach((b) => {
   const on = () => { hovered = b.dataset.part as Part; wake(); };
   const off = () => { hovered = null; wake(); };
@@ -108,12 +119,17 @@ let stage: Stage | undefined;
 let Vector3: typeof import('three').Vector3;
 let poses: typeof import('../scene/poses').poses;
 let view: View;
-let failed = false;
 let asked = false;
+function setStill(img: HTMLImageElement, part: Part) {
+  const src = img.dataset.src!.replace('capacitor', part);
+  img.srcset = src.replace('.webp','-s.webp') + ' 720w, ' + src + ' 1200w';
+  img.sizes = '(min-width: 900px) 65vw, 100vw';
+  img.src = src;
+}
 function showStills() {
   slots.slice(1).forEach((s) => {
     const img = $<HTMLImageElement>('img', s);
-    if (!img.src) img.src = img.dataset.src!.replace('capacitor', fault);
+    if (!img.hasAttribute('src')) setStill(img, fault);
     if (img.dataset.src!.includes('capacitor')) still = img;
   });
 }
@@ -121,6 +137,7 @@ async function load() {
   if (asked) return;
   asked = true;
   try {
+    if (!window.WebGL2RenderingContext) throw new Error('WebGL 2 unavailable');
     const [s, p] = await Promise.all([import('../scene/stage'), import('../scene/poses')]);
     Vector3 = s.Vector3;
     poses = p.poses;
@@ -129,16 +146,15 @@ async function load() {
     view = { cam: new Vector3(), at: new Vector3(), fov: 20, explode: 0, mark: {}, box: { x: 0, y: 0, size: 1 }, yaw: 0 };
     from = poseOf('capacitor');
     canvas.addEventListener('webglcontextlost', () => {
-      failed = true;
       stage = undefined;
+      line.parentElement!.classList.remove('on');
       root.classList.remove('live');
       showStills();
     });
     stage = made;
     measure();
-    root.classList.add('live');
+    before = '';
   } catch {
-    failed = true;
     showStills();
   }
   wake();
@@ -168,7 +184,7 @@ function tweenFrom() {
 let boxes: Box[] = [];
 let width = 0;
 function measure() {
-  const o = pin.getBoundingClientRect();
+  const o = canvas.getBoundingClientRect();
   width = o.width;
   boxes = slots.map((s, i) => {
     const r = s.getBoundingClientRect();
@@ -186,7 +202,7 @@ let yaw = 0;
 let spin = 0;
 let drag: { id: number; x: number; yaw: number } | null = null;
 canvas.addEventListener('pointerdown', (e) => {
-  if (!stage || !e.isPrimary || e.button) return;
+  if (!stage || !e.isPrimary || e.button || chapter < 0) return;
   drag = { id: e.pointerId, x: e.clientX, yaw };
   canvas.setPointerCapture(e.pointerId);
 });
@@ -203,15 +219,15 @@ canvas.addEventListener('pointercancel', drop);
 
 let chapter = -1;
 function setChapter(next: number) {
-  if (next === chapter) return;
+  if (next === chapter && next !== destination) return;
   chapter = next;
   chapters.forEach((c, i) => { c.inert = i !== next; });
   if (next) yaw = 0;
-  if (next === 2 && focusFault) {
-    focusFault = false;
-    $('#fault-title').focus({ preventScroll: true });
+  if (next === destination) {
+    destination = null;
+    $(next === 1 ? '#parts-heading' : '#fault-title').focus({ preventScroll: true });
   }
-  if (next && !stage && failed) showStills();
+  if (next && !stage) showStills();
 }
 
 const weights: Partial<Record<Part, number>> = {};
@@ -227,7 +243,7 @@ function tick(now: number) {
   const soft = (from: number, to: number, speed: number) => (calm.matches || Math.abs(to - from) < 0.0004 ? to : mix(from, to, 1 - Math.exp(-dt / speed)));
 
   const area = story.getBoundingClientRect();
-  const goal = clamp(-area.top / (area.height - innerHeight));
+  const goal = clamp(-area.top / Math.max(1, area.height - pin.offsetHeight));
   p = p < 0 ? goal : soft(p, goal, 90);
   let a = ramp(p, ...OPEN);
   let b = ramp(p, ...CLOSER);
@@ -243,7 +259,7 @@ function tick(now: number) {
   $('.deg').style.transform = wide.matches ? `translateX(${(a * 8).toFixed(2)}vw)` : `translateY(${(a * 52).toFixed(1)}px)`;
 
   let moving = Math.abs(goal - p) > 0;
-  if (stage && area.bottom > 0) {
+  if (stage && area.bottom > 0 && !document.hidden) {
     spin = soft(spin, yaw, 110);
     const turning = Math.abs(spin - yaw) > 0.0004;
     const shot = blend(blend(poseOf('closed'), poseOf('parts'), a), faultShot(now), b);
@@ -261,17 +277,20 @@ function tick(now: number) {
       else weights[part] = to;
     });
     view.mark = weights;
-    const key = [p, spin, ...Object.values(weights), view.cam.x, view.cam.y, view.fov, ...Object.values(view.box), width].join();
+    const key = [pin.clientHeight, p, spin, ...Object.values(weights), view.cam.x, view.cam.y, view.fov, ...Object.values(view.box), width].join();
     moving ||= turning || glowing || now - since < 720;
     if (key !== before) {
       before = key;
       rest = now;
       stage.draw(view);
+      if (!root.classList.contains('live')) root.classList.add('live');
       drawLine(active);
       moving = true;
-    } else if (now - rest > 90 && !drag) {
-      moving = stage.refine() || moving;
-    } else moving = true;
+    } else if (!drag) {
+      // A slow GPU can spend seconds refining a single frame. Keep the live pass usable.
+      if (now - rest <= 90) moving = true;
+      else if (now - rest < 1500) moving = stage.refine() || moving;
+    }
   }
   if (moving) wake();
 }
@@ -286,11 +305,15 @@ function drawLine(active: Part | null) {
   put('x1', r.right - o.left + 12);
   put('y1', r.top - o.top + r.height / 2);
   put('x2', x);
-  put('y2', y);
+  put('y2', y + canvas.offsetTop);
 }
 function wake() {
   frame ||= requestAnimationFrame(tick);
 }
+setChapter(0);
 addEventListener('scroll', wake, { passive: true });
+document.addEventListener('visibilitychange', wake);
+calm.addEventListener('change', wake);
+canvas.addEventListener('lostpointercapture', drop);
 addEventListener('resize', wake, { passive: true });
 wake();

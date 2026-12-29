@@ -30,7 +30,13 @@ const [before, after] = page.intro.split('{fee}');
             {faults.map((f) => <option value={f.part}>{f.symptom}</option>)}
           </select>
         </div>
-        <a class="btn" href="#book">Book a visit</a>
+        <div class="hero-actions">
+          <a class="btn" href="#book">Book a visit</a>
+          <button type="button" class="explore" id="explore">
+            See inside
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 2v15m-6-6 6 6 6-6"/></svg>
+          </button>
+        </div>
       </div>
       <div class="symptoms">
         <h2>What is it doing?</h2>
@@ -40,7 +46,7 @@ const [before, after] = page.intro.split('{fee}');
 
     <section class="ch open">
       <div class="open-text">
-        <h2>Every part has a price</h2>
+        <h2 id="parts-heading" tabindex="-1">Every part has a price</h2>
         <ul class="parts">
           {parts.map((f) => <li><button type="button" data-part={f.part}><span>{f.name}</span><span>{f.price}</span></button></li>)}
         </ul>
@@ -54,7 +60,7 @@ const [before, after] = page.intro.split('{fee}');
 
     <section class="ch close">
       <div class="slot">
-        <img data-src={base + 'capacitor.webp'} width="1200" height="1200" alt="The failed part, marked in red" />
+        <img data-src={base + 'capacitor.webp'} width="1200" height="1200" alt="A possible fault highlighted in red" />
         <noscript><img src={base + 'capacitor.webp'} width="1200" height="1200" loading="lazy" alt="Run capacitor, marked in red" /></noscript>
       </div>
       <div class="panel">
@@ -64,9 +70,10 @@ const [before, after] = page.intro.split('{fee}');
             {faults.map((f) => <option value={f.part}>{f.symptom}</option>)}
           </select>
         </div>
-        <div class="why">
+        <div class="why" aria-live="polite" aria-atomic="true">
           <h2 id="fault-title" tabindex="-1">{first.title}</h2>
           <p id="fault-why">{first.why}</p>
+          <span class="sr" id="fault-summary">{first.price}, {first.time}</span>
         </div>
         <div class="cost">
           <p class="price" id="fault-price">{first.price}</p>

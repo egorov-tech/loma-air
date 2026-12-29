@@ -123,11 +123,11 @@ main:focus, #fault-title:focus, .done:focus { outline: none; }
 .js .ch:not([inert]) :is(a, button, select, .panel) { pointer-events: auto; }
 .pin canvas {
   position: absolute;
-  inset: 0;
+  inset: var(--head) 0 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% - var(--head));
   visibility: hidden;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   cursor: grab;
 }
 .pin canvas:active { cursor: grabbing; }
@@ -330,7 +330,7 @@ dialog p { margin: 14px 0 24px; }
 }
 
 @media (min-width: 900px) {
-  .hero { grid-template-columns: minmax(300px, 1fr) min(68svh, 40vw) minmax(260px, 1fr); }
+  .hero { grid-template-columns: minmax(0, 1fr) min(68svh, 40vw) minmax(0, 1fr); }
   .hero .slot { grid-area: 1 / 2; align-self: end; height: min(68svh, 40vw); }
   .hero-text { grid-area: 1 / 1; }
   .symptoms { grid-area: 1 / 3; align-self: end; justify-self: end; width: min(290px, 100%); }
@@ -367,7 +367,7 @@ dialog p { margin: 14px 0 24px; }
   .hero-text { align-self: stretch; }
   .hero-text p { margin: 8px 0 12px; }
   .hero-pick { display: block; margin-bottom: 16px; }
-  .hero-text .btn { width: 100%; }
+  .hero-text .btn { flex: 1; }
   .symptoms { display: none; }
   .open { padding: 8px var(--gap) 16px; }
   .js .open-text { display: contents; }
@@ -454,4 +454,49 @@ dialog p { margin: 14px 0 24px; }
   .cost .btn { min-height: 44px; margin-top: 6px; padding-block: 6px; }
   .price { font-size: 28px; margin-bottom: 2px; }
   .deg { font-size: 74svh; text-align: left; padding-left: var(--gap); }
+}
+
+/* The exploded view is also reachable without scrolling or dragging. */
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.hero-actions { display:flex; align-items:center; gap:clamp(12px,1.3vw,24px); }
+.explore {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px;
+  padding:0; border:0; background:none; cursor:pointer; font-weight:650;
+}
+.explore svg { transition:transform 180ms var(--out); }
+.explore:hover svg { transform:translateY(3px); }
+html:not(.js) .explore { display:none; }
+#parts-heading:focus { outline:none; }
+.js .panel { overflow-y:auto; }
+.js .panel :focus-visible { scroll-margin-block:10px; }
+@media (min-width:900px) and (max-width:1160px) {
+  .hero-actions { font-size:16px; }
+  .hero-actions .btn { padding-inline:12px; }
+  .symptoms { padding-left:8px; }
+  .symptoms button { font-size:20px; }
+}
+@media (max-width:899px) {
+  .hero-actions .btn { padding-inline:10px; }
+  .hero-actions { gap:16px; }
+  .explore { font-size:16px; padding-inline:4px; }
+  html { scroll-padding-bottom:84px; }
+}
+@media (max-height:480px) and (min-width:560px) {
+  .hero-actions { font-size:16px; gap:10px; }
+  .hero-actions .btn { flex:1; padding-inline:6px; }
+  .hero-pick { margin-bottom:8px; }
+  .js .hero-text { max-height:100%; overflow-y:auto; }
+  .js .panel { padding-block:5px 8px; }
+  .why { margin-top:5px; }
+  .why p { margin-top:4px; line-height:1.22; }
+}
+@media (max-height:359px) and (min-width:560px) {
+  :root { --head:44px; --gap:12px; }
+  .hero-text p { margin:5px 0; font-size:15px; }
+  .hero-text h1, .why h2 { font-size:22px; }
+  .why p { font-size:15px; }
+  .cost .price { font-size:24px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .explore:hover svg { transform:none; }
 }

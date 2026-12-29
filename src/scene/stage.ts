@@ -162,7 +162,9 @@ export function createStage(canvas: HTMLCanvasElement, { samples = 64, shadow = 
     resize(width: number, height: number) {
       w = width;
       h = height;
-      gl.setPixelRatio(Math.min(devicePixelRatio, maxRatio));
+      // Three multisampled buffers share the viewport. Bound memory on 4K and Retina screens.
+      const budget = width < 900 ? 1_300_000 : 3_000_000;
+      gl.setPixelRatio(Math.min(devicePixelRatio, maxRatio, Math.sqrt(budget / (w * h))));
       gl.setSize(w, h, false);
       const s = gl.getDrawingBufferSize(new THREE.Vector2());
       [live, pass, sum].forEach((t) => t.setSize(s.x, s.y));
