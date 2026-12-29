@@ -5,7 +5,7 @@ const { page, phone } = Astro.props;
 ---
 <section class="wrap area" id="area" data-zips={page.areas.flatMap((a) => a.zips).join(' ')} data-phone={phone}>
   <div>
-    <h2>Do we come to you?</h2>
+    <h2>Check your service area</h2>
     <form class="zip" novalidate>
       <label for="zip">Your ZIP code</label>
       <div class="zip-row">
@@ -24,6 +24,10 @@ const { page, phone } = Astro.props;
   const zips = area.dataset.zips!.split(' ');
   const input = area.querySelector<HTMLInputElement>('#zip')!;
   const out = area.querySelector<HTMLElement>('#zip-out')!;
+  input.addEventListener('input', () => {
+    input.removeAttribute('aria-invalid');
+    out.textContent = '';
+  });
   area.querySelector('form')!.addEventListener('submit', (e) => {
     e.preventDefault();
     const v = input.value.trim();
@@ -38,9 +42,11 @@ const { page, phone } = Astro.props;
     out.textContent = yes
       ? `Yes, we work in ${v}. You can book a visit below.`
       : `${v} is outside our regular area. Call ${area.dataset.phone} and we will tell you if we can make the trip.`;
-    if (yes) {
-      const z = document.querySelector<HTMLInputElement>('#b-zip');
-      if (z && !z.value) z.value = v;
+    const z = document.querySelector<HTMLInputElement>('#b-zip');
+    if (z && (yes || z.value === input.dataset.copied)) {
+      z.value = yes ? v : '';
+      z.dispatchEvent(new Event('input'));
     }
+    input.dataset.copied = yes ? v : '';
   });
 </script>

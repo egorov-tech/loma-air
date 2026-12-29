@@ -3,38 +3,44 @@ import type { Fault } from '../data/faults';
 interface Props { faults: Fault[]; visitFee: string }
 const { faults, visitFee } = Astro.props;
 const fields = [
-  { id: 'b-name', name: 'name', label: 'Your name', type: 'text', auto: 'name', mode: 'text', error: 'Enter your name.' },
-  { id: 'b-phone', name: 'phone', label: 'Phone', type: 'tel', auto: 'tel', mode: 'tel', error: 'Enter a 10-digit phone number.' },
-  { id: 'b-zip', name: 'zip', label: 'ZIP code', type: 'text', auto: 'postal-code', mode: 'numeric', error: 'Enter a five-digit ZIP code.' },
+  { id: 'b-name', name: 'name', label: 'Your name', type: 'text', mode: 'text', error: 'Enter your name.' },
+  { id: 'b-phone', name: 'phone', label: 'Phone', type: 'tel', mode: 'tel', error: 'Enter a 10-digit phone number.' },
+  { id: 'b-zip', name: 'zip', label: 'ZIP code', type: 'text', mode: 'numeric', error: 'Enter a five-digit ZIP code.' },
 ] as const;
 ---
 <section class="book" id="book">
   <div class="wrap book-in">
     <div>
       <h2>Book a visit</h2>
-      <p>We call back to agree on a time. The visit is {visitFee}, and it comes off the bill if we do the repair.</p>
+      <p>A diagnostic visit costs {visitFee}. If you approve the repair, that fee goes toward the work.</p><p><strong>Demo only.</strong> Use sample details. Nothing is sent or saved.</p>
     </div>
-    <form id="booking" novalidate>
+    <noscript>Enable JavaScript to preview a booking.</noscript>
+    <form id="booking" novalidate autocomplete="off">
+      <fieldset disabled aria-label="Sample request details">
       {fields.map((f) => (
         <div class="field">
           <label for={f.id}>{f.label}</label>
-          <input id={f.id} name={f.name} type={f.type} autocomplete={f.auto} inputmode={f.mode} aria-describedby={`${f.id}-e`} required />
+          <input id={f.id} name={f.name} type={f.type} autocomplete="off" inputmode={f.mode} aria-describedby={`${f.id}-e`} required />
           <p class="err" id={`${f.id}-e`} data-text={f.error}></p>
         </div>
       ))}
       <div class="field">
-        <label for="problem">What is it doing?</label>
+        <label for="problem">AC problem (optional)</label>
         <select id="problem" name="problem">
-          <option value="">Choose, or tell us by phone</option>
+          <option value="">Choose a symptom</option>
           {faults.map((f) => <option value={f.id}>{f.symptom}</option>)}
           <option value="other">Something else</option>
         </select>
       </div>
-      <button class="btn" type="submit">Request a visit</button>
+      <div class="actions">
+        <button class="btn" type="submit">Preview request</button>
+        <button class="btn line" type="button" id="sample">Use sample details</button>
+      </div>
+      </fieldset>
     </form>
     <div class="done" id="done" tabindex="-1" hidden>
-      <h3>Request received</h3>
-      <p>On a live site we would now call you back. This is a sample page, so nothing was sent or saved.</p>
+      <h3>Preview only</h3>
+      <p>No request was sent. No visit was scheduled.</p><p id="recap"></p>
       <button class="btn line" type="button" id="again">Change the details</button>
     </div>
   </div>
@@ -44,10 +50,24 @@ const fields = [
   const done = document.querySelector<HTMLElement>('#done')!;
   const ok: Record<string, (v: string) => boolean> = {
     name: (v) => v.trim().length > 1,
-    phone: (v) => /^1?\d{10}$/.test(v.replace(/\D/g, '')),
+    phone: (v) => /^\+?[0-9 ().-]+$/.test(v.trim()) && /^1?\d{10}$/.test(v.replace(/\D/g, '')),
     zip: (v) => /^\d{5}$/.test(v.trim()),
   };
   const inputs = [...form.querySelectorAll<HTMLInputElement>('input')];
+  const edit = () => {
+    done.hidden = true;
+    form.hidden = false;
+  };
+  form.addEventListener('change', edit);
+  form.addEventListener('input', edit);
+  document.querySelector('#sample')!.addEventListener('click', () => {
+    ['Alex Rivera', '(520) 555-0148', '85719'].forEach((value, index) => {
+      const field = inputs[index];
+      if (field.name !== 'zip' || !ok.zip(field.value)) field.value = value;
+      check(field);
+    });
+    inputs[0].focus();
+  });
   const check = (i: HTMLInputElement) => {
     const good = ok[i.name](i.value);
     const err = document.getElementById(`${i.id}-e`)!;
@@ -63,13 +83,15 @@ const fields = [
     e.preventDefault();
     const bad = inputs.filter((i) => !check(i));
     if (bad.length) return bad[0].focus();
+    const problem = form.querySelector('select')!;
+    document.querySelector('#recap')!.textContent = [problem.value && problem.selectedOptions[0].text, 'ZIP ' + inputs[2].value.trim()].filter(Boolean).join(' · ');
     form.hidden = true;
     done.hidden = false;
     done.focus();
   });
+  form.querySelector('fieldset')!.disabled = false;
   document.querySelector('#again')!.addEventListener('click', () => {
-    done.hidden = true;
-    form.hidden = false;
+    edit();
     inputs[0].focus();
   });
 </script>

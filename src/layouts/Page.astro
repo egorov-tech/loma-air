@@ -3,48 +3,84 @@ import '@fontsource/barlow/latin-400.css';
 import '@fontsource/barlow/latin-600.css';
 import '@fontsource/barlow-semi-condensed/latin-600.css';
 import '../styles/global.css';
+import headingFont from '@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-600-normal.woff2?url';
+import textFont from '@fontsource/barlow/files/barlow-latin-400-normal.woff2?url';
 import { company } from '../data/company';
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en-US">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin="anonymous" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#cfe4ee" />
-    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <meta name="theme-color" content="#f9f7f0" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {canonical && <meta property="og:url" content={canonical} />}
+    {Astro.site && <meta property="og:image" content={new URL(base+'system.webp', Astro.site).href} />}
+    <link rel="icon" href={base+'favicon.svg'} type="image/svg+xml" />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'WebPage',
+      name: title, description, inLanguage: 'en-US', url: canonical,
+    }).replaceAll('<', '\\u003c')} />
+    <noscript><style is:inline>.ask,.bar,.zip,#booking,.explore,.top-tel {display:none!important}</style></noscript>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="top">
       <div class="wrap top-in">
-        <a class="logo" href="#main">{company.name}</a>
+        <a class="logo" href="#main"><img src={base+'favicon.svg'} width="40" height="40" alt=""/>{company.name}</a>
+        <span class="demo">Demo</span>
         <nav aria-label="Page sections">
           <a href="#prices">Prices</a>
           <a href="#area">Service area</a>
-          <a href="#questions">Questions</a>
+          <a href="#questions">FAQ</a>
         </nav>
         <p class="hours">{company.hours}</p>
-        <a class="top-tel" href={`tel:${company.tel}`}>{company.phone}</a>
+        <button type="button" class="top-tel" aria-haspopup="dialog" data-call>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3H4Q2 3 3 8Q6 19 17 21Q21 22 21 19V16L16 14L14 16Q10 14 8 10L10 8L8 3Z"/></svg>
+          {company.phone}
+        </button>
       </div>
     </header>
     <main id="main" tabindex="-1"><slot /></main>
     <footer class="wrap foot">
-      <p><strong>{company.name}</strong> is a fictional company. This is a sample page: the phone number, prices and form are not real.</p>
+      <p><strong>{company.name}</strong> is a fictional company. Prices, phone number and service terms are examples. No bookings are made.</p>
     </footer>
-    <div class="bar">
-      <a class="btn" href={`tel:${company.tel}`}>Call {company.phone}</a>
-      <a class="btn line" href="#book">Book a visit</a>
+    <div class="bar away">
+      <button class="btn line" type="button" aria-haspopup="dialog" data-call>Call</button>
+      <a class="btn" href="#book">Book a visit</a>
     </div>
+    <dialog aria-labelledby="call-title">
+      <h2 id="call-title">Demo phone line</h2>
+      <p>{company.phone} is a fictional number. You can try the booking form without making a call.</p>
+      <form method="dialog"><button class="btn">Close</button></form>
+    </dialog>
     <script>
+      const dialog = document.querySelector('dialog')!;
+      document.querySelectorAll('[data-call]').forEach(button => button.addEventListener('click', () => dialog.showModal()));
       const bar = document.querySelector('.bar')!;
-      const book = document.querySelector('#book');
-      if (book) new IntersectionObserver(([e]) => bar.classList.toggle('away', e.isIntersecting), { threshold: 0.15 }).observe(book);
+      const book = document.querySelector('#book')!;
+      const hero = document.querySelector('.hero')!;
+      const refresh = () => bar.classList.toggle('away',
+        hero.getBoundingClientRect().bottom > 0 || book.getBoundingClientRect().top < innerHeight ||
+        document.activeElement?.tagName === 'INPUT');
+      document.addEventListener('focusin', refresh);
+      document.addEventListener('focusout', refresh);
+      const observer = new IntersectionObserver(refresh);
+      observer.observe(hero);
+      observer.observe(book);
+      refresh();
     </script>
   </body>
 </html>

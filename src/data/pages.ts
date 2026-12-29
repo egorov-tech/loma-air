@@ -18,16 +18,16 @@ export const pages: CityPage[] = [
     slug: 'tucson-az',
     city: 'Tucson',
     state: 'AZ',
-    title: 'AC Repair in Tucson, AZ | Loma Air',
+    title: 'AC Repair in Tucson, AZ | Loma Air Demo',
     description:
-      'AC repair in Tucson with a written price before any work starts. $89 visit, credited toward the repair. Open every day, 6 am to 9 pm.',
-    heading: 'AC repair in Tucson, with the price in writing first',
-    intro: 'A technician finds the fault, shows it to you and writes down the price. You decide before any work starts.',
+      'Explore a Tucson AC repair demo. See inside a 3D air conditioner, compare sample repair prices, check a ZIP code and preview a service request.',
+    heading: 'AC repair in Tucson, AZ',
+    intro: 'Get a written price before work begins. Your {fee} diagnostic visit counts toward the repair.',
     visitFee: '$89',
     localTitle: 'What Tucson does to an air conditioner',
     localText: [
-      'Afternoons above 100°F keep the outdoor unit running for hours without a break. Capacitors and fan motors wear out first, so our trucks carry the common sizes.',
-      'Monsoon season adds dust and power surges. One storm can pack the outdoor coil and trip the breaker on the same evening.',
+      'Afternoons above 100°F keep the outdoor unit running for hours without a break. We check the outdoor fan and starting components during the visit.',
+      'After a monsoon dust storm, tell us if the house takes longer to cool. We’ll check for debris on the outdoor coil.',
       'Many homes here have the equipment on the roof. Tell us when you book, and the technician will bring the right ladder.',
     ],
     areas: [
