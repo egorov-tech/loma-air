@@ -1,6 +1,6 @@
 # Loma Air: AC repair page for Tucson, AZ
 
-A landing page for a fictional HVAC company, built with Astro and three.js.
+A landing page for a fictional HVAC company, built with Astro and three.js. [Open the demo](https://egorov-tech.github.io/loma-air/ac-repair/tucson-az/).
 
 The page opens at 104° and cools down as you scroll. The outdoor unit comes apart, each part shows its price, and the symptom you pick leads to a close-up of the likely fault. The booking form waits at 74° with that symptom filled in.
 
