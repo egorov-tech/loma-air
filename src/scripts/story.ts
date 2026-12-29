@@ -54,7 +54,7 @@ function setTemperature(value: number) {
   const text = `${Math.round(v)}°`;
   if (sign.textContent !== text) {
     sign.textContent = text;
-    digits.textContent = text;
+    digits.dataset.text = text;
     digits.style.setProperty('font-stretch', `${Math.round(mix(100, 62, clamp((v - 84) / 20)))}%`);
   }
 }
