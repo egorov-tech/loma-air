@@ -1,6 +1,6 @@
 ---
 import Page from '../../layouts/Page.astro';
-import FaultFinder from '../../components/FaultFinder.astro';
+import Story from '../../components/Story.astro';
 import AreaCheck from '../../components/AreaCheck.astro';
 import BookingForm from '../../components/BookingForm.astro';
 import { pages } from '../../data/pages';
@@ -13,11 +13,12 @@ export function getStaticPaths() {
 const { page } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
+/* An example morning, not a promised schedule. */
 const steps = [
-  { t: 'You call or send the form', d: 'We ask what the system is doing and agree on a two-hour window.' },
-  { t: 'We find the fault', d: 'The technician tests the system and shows you the failed part.' },
-  { t: 'You get a written price', d: 'It covers parts and labor. If you say no, you pay only for the visit.' },
-  { t: 'We repair it and test it', d: 'We measure the air temperature at the vent before we leave.' },
+  { at: '8:10', t: 'You call', d: 'We ask what the system is doing and agree on a two-hour window.' },
+  { at: '10:00', t: 'We find the fault', d: 'The technician tests the system and shows you the failed part.' },
+  { at: '10:25', t: 'You get a written price', d: 'It covers parts and labor. If you say no, you pay only for the visit.' },
+  { at: '11:15', t: 'We test the repair', d: 'We measure the air temperature at the vent before we leave.' },
 ];
 const questions = [
   { q: 'What should I have ready for the visit?', a: 'Tell us when the problem started, which rooms feel warm and whether the equipment is on the roof. You don’t need to open the unit.' },
@@ -27,39 +28,38 @@ const questions = [
 ];
 ---
 <Page title={page.title} description={page.description}>
-  <FaultFinder faults={faults} page={page} />
+  <Story faults={faults} page={page} />
 
-  <section class="wrap prices" id="prices">
-    <div>
+  <section class="prices" id="prices">
+    <div class="intro">
       <h2>AC repair costs</h2>
       <p>The {page.visitFee} visit is credited toward your repair. These sample ranges include parts and labor.</p>
     </div>
     <table aria-label="Sample repair prices in US dollars">
-      <thead><tr><th scope="col">Repair</th><th scope="col">Price range</th></tr></thead>
-      <tbody>{faults.map((f) => (<tr><th scope="row">{f.cause}</th><td>{f.price}</td></tr>))}</tbody>
+      <thead><tr><th scope="col">Repair</th><th scope="col">Time</th><th scope="col">Price</th></tr></thead>
+      <tbody>{faults.map((f) => (<tr><th scope="row">{f.name}</th><td>{f.time.replace('About ', '')}</td><td>{f.price}</td></tr>))}</tbody>
     </table>
   </section>
 
-  <section class="wrap visit">
-    <h2>What to expect</h2>
-    <ol>{steps.map((s) => (<li><h3>{s.t}</h3><p>{s.d}</p></li>))}</ol>
+  <section class="visit">
+    <h2>One morning, start to finish</h2>
+    <ol>{steps.map((s) => (<li><p class="at">{s.at}</p><h3>{s.t}</h3><p>{s.d}</p></li>))}</ol>
+    <p class="note">An example of a capacitor repair. Your visit may take longer.</p>
   </section>
 
   <section class="local">
-    <div class="wrap local-in">
-      <div>
-        <h2>{page.localTitle}</h2>
-        {page.localText.map((t) => <p>{t}</p>)}
-      </div>
-      <img class="open-unit" src={base+'coil.webp'} width="960" height="720" loading="lazy" decoding="async"
-          alt="Outdoor unit with its front panel removed and the coil marked in red" />
+    <img src={base + 'roof.webp'} srcset={`${base}roof-s.webp 720w, ${base}roof.webp 1200w`} sizes="(min-width: 900px) 48vw, 92vw" width="1200" height="1200" loading="lazy" decoding="async"
+      alt="The outdoor unit seen from above, with the fan under its grille" />
+    <div>
+      <h2>{page.localTitle}</h2>
+      {page.localText.map((t) => <p>{t}</p>)}
     </div>
   </section>
 
   <AreaCheck page={page} phone={company.phone} />
 
-  <section class="wrap faq" id="questions">
-    <h2>Frequently asked questions</h2>
+  <section class="faq" id="questions">
+    <h2>Before you book</h2>
     <div>{questions.map((x) => (<details><summary>{x.q}</summary><p>{x.a}</p></details>))}</div>
   </section>
 

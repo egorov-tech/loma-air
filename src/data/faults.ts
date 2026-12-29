@@ -1,75 +1,69 @@
-/** Parts of the drawing that can be marked as the cause. */
-export type Part = 'capacitor' | 'control' | 'coil' | 'drain' | 'fan' | 'condenser';
+/** Parts of the 3D unit that can turn red. */
+export type Part = 'capacitor' | 'contactor' | 'line' | 'compressor' | 'fan' | 'coil';
 
 export interface Fault {
-  id: string;
-  symptom: string;
   part: Part;
-  cause: string;
+  symptom: string;
+  /** Short name for the price list and the labels on the open unit. */
+  name: string;
+  title: string;
   why: string;
-  observation: string;
   price: string;
   time: string;
 }
 
 export const faults: Fault[] = [
   {
-    id: 'warm-air',
-    symptom: 'Blows warm air',
     part: 'capacitor',
-    cause: 'Failed run capacitor',
-    why: 'The indoor fan still runs, but the outdoor unit hums and never starts. A weak capacitor can keep the outdoor motor from starting.',
-    observation: 'Can you hear a hum outside when the indoor fan runs?',
+    symptom: 'Blows warm air',
+    name: 'Run capacitor',
+    title: 'It could be the capacitor',
+    why: 'The fan indoors still runs. Outside, the unit hums and never starts. This part gives the motors their push, and heat wears it out.',
     price: '$180 to $290',
     time: 'About 45 minutes',
   },
   {
-    id: 'wont-start',
+    part: 'contactor',
     symptom: 'Won’t start',
-    part: 'control',
-    cause: 'Thermostat or control wiring',
-    why: 'The thermostat has lost power or its signal is not reaching the equipment.',
-    observation: 'Is the thermostat display blank or showing an error code?',
-    price: '$140 to $320',
-    time: '1 to 2 hours',
-  },
-  {
-    id: 'ice',
-    symptom: 'Ice on the pipe',
-    part: 'coil',
-    cause: 'Frozen indoor coil',
-    why: 'A clogged filter or low refrigerant makes the coil too cold, and moisture freezes on it.',
-    observation: 'When did you first notice ice or weaker airflow?',
-    price: '$160 to $650',
-    time: '1 to 3 hours',
-  },
-  {
-    id: 'water',
-    symptom: 'Water indoors',
-    part: 'drain',
-    cause: 'Clogged drain line',
-    why: 'Dust and algae block the line, the pan fills up and water runs over the edge.',
-    observation: 'Where did you first see water?',
-    price: '$120 to $210',
+    name: 'Contactor',
+    title: 'It could be the contactor',
+    why: 'This switch closes when the thermostat asks for cooling. Its contacts burn over the years, and ants like to nest in it.',
+    price: '$190 to $340',
     time: 'About 1 hour',
   },
   {
-    id: 'noise',
-    symptom: 'Grinding noise',
+    part: 'line',
+    symptom: 'Ice on the pipe',
+    name: 'Refrigerant leak',
+    title: 'It could be low refrigerant',
+    why: 'The large copper pipe should feel cold, not frozen. Ice means too little refrigerant or too little air. Turn cooling off and let it thaw.',
+    price: '$320 to $980',
+    time: '1 to 3 hours',
+  },
+  {
+    part: 'compressor',
+    symptom: 'Trips the breaker',
+    name: 'Compressor',
+    title: 'It could be the compressor',
+    why: 'It draws the most power in the system. If the breaker trips twice, leave it off. We test the wiring first because it costs far less.',
+    price: '$240 to $2,900',
+    time: '1 to 5 hours',
+  },
+  {
     part: 'fan',
-    cause: 'Worn outdoor fan motor',
-    why: 'Dust gets into the bearings. Once the motor stops, the compressor overheats soon after.',
-    observation: 'Does the noise start when the outdoor fan comes on?',
+    symptom: 'Grinding noise',
+    name: 'Fan motor',
+    title: 'It could be the fan motor',
+    why: 'Dust gets into the bearings and they start to grind. Once the fan stops, the compressor overheats soon after.',
     price: '$380 to $620',
     time: '1 to 2 hours',
   },
   {
-    id: 'never-cools',
-    symptom: 'Runs constantly',
-    part: 'condenser',
-    cause: 'Outdoor coil packed with dust',
-    why: 'The unit cannot release heat through a dirty coil. After a dust storm this is the first place we look.',
-    observation: 'Did cooling slow down after a dust storm?',
+    part: 'coil',
+    symptom: 'Never stops',
+    name: 'Coil cleaning',
+    title: 'It could be a clogged coil',
+    why: 'The coil gives off the heat from your house. Packed with dust it can’t, so the unit runs all day and the rooms stay warm.',
     price: '$150 to $260',
     time: '1 to 2 hours',
   },

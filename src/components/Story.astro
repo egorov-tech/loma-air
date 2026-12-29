@@ -1,0 +1,82 @@
+---
+import type { Fault } from '../data/faults';
+import type { CityPage } from '../data/pages';
+interface Props { faults: Fault[]; page: CityPage }
+const { faults, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+/* Top to bottom, the way the parts sit in the open unit. */
+const order = ['fan', 'coil', 'capacitor', 'contactor', 'compressor', 'line'] as const;
+const parts = order.map((id) => faults.find((f) => f.part === id)!);
+const first = faults[0];
+const [before, after] = page.intro.split('{fee}');
+---
+<div class="story" data-faults={JSON.stringify(faults)}>
+  <div class="pin">
+    <p class="deg" aria-hidden="true"><span>104°</span></p>
+    <canvas aria-hidden="true"></canvas>
+
+    <section class="ch hero">
+      <div class="slot">
+        <img src={base + 'closed.webp'} srcset={`${base}closed-s.webp 720w, ${base}closed.webp 1200w`} sizes="(min-width: 900px) 40vw, 88vw"
+          width="1200" height="1200" fetchpriority="high" alt="Outdoor air conditioning unit" />
+      </div>
+      <div class="hero-text">
+        <h1>{page.heading}</h1>
+        <p>{before}{page.visitFee}{after}</p>
+        <div class="hero-pick">
+          <label for="hero-symptom">What is it doing?</label>
+          <select id="hero-symptom">
+            <option value="">Choose a symptom</option>
+            {faults.map((f) => <option value={f.part}>{f.symptom}</option>)}
+          </select>
+        </div>
+        <a class="btn" href="#book">Book a visit</a>
+      </div>
+      <div class="symptoms">
+        <h2>What is it doing?</h2>
+        <ul>{faults.map((f) => <li><button type="button" data-part={f.part}>{f.symptom}</button></li>)}</ul>
+      </div>
+    </section>
+
+    <section class="ch open">
+      <div class="open-text">
+        <h2>Every part has a price</h2>
+        <ul class="parts">
+          {parts.map((f) => <li><button type="button" data-part={f.part}><span>{f.name}</span><span>{f.price}</span></button></li>)}
+        </ul>
+      </div>
+      <div class="slot">
+        <img data-src={base + 'parts.webp'} width="1200" height="1200" alt="The same unit taken apart" />
+        <noscript><img src={base + 'parts.webp'} width="1200" height="1200" loading="lazy" alt="The same unit taken apart" /></noscript>
+      </div>
+      <svg class="lead" aria-hidden="true"><line /></svg>
+    </section>
+
+    <section class="ch close">
+      <div class="slot">
+        <img data-src={base + 'capacitor.webp'} width="1200" height="1200" alt="The failed part, marked in red" />
+        <noscript><img src={base + 'capacitor.webp'} width="1200" height="1200" loading="lazy" alt="Run capacitor, marked in red" /></noscript>
+      </div>
+      <div class="panel">
+        <div class="pick">
+          <label for="symptom">Your AC</label>
+          <select id="symptom" autocomplete="off">
+            {faults.map((f) => <option value={f.part}>{f.symptom}</option>)}
+          </select>
+        </div>
+        <div class="why">
+          <h2 id="fault-title" tabindex="-1">{first.title}</h2>
+          <p id="fault-why">{first.why}</p>
+        </div>
+        <div class="cost">
+          <p class="price" id="fault-price">{first.price}</p>
+          <p>Parts and labor. <span id="fault-time">{first.time}</span>.</p>
+          <a class="btn" id="book-this" href="#book">Book a visit for this</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+  import '../scripts/story';
+</script>

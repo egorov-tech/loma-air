@@ -2,6 +2,7 @@
 import type { Fault } from '../data/faults';
 interface Props { faults: Fault[]; visitFee: string }
 const { faults, visitFee } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const fields = [
   { id: 'b-name', name: 'name', label: 'Your name', type: 'text', mode: 'text', error: 'Enter your name.' },
   { id: 'b-phone', name: 'phone', label: 'Phone', type: 'tel', mode: 'tel', error: 'Enter a 10-digit phone number.' },
@@ -9,12 +10,14 @@ const fields = [
 ] as const;
 ---
 <section class="book" id="book">
-  <div class="wrap book-in">
-    <div>
-      <h2>Book a visit</h2>
-      <p>A diagnostic visit costs {visitFee}. If you approve the repair, that fee goes toward the work.</p><p><strong>Demo only.</strong> Use sample details. Nothing is sent or saved.</p>
-    </div>
-    <noscript>Enable JavaScript to preview a booking.</noscript>
+  <div class="cool" aria-hidden="true">
+    <p>74°</p>
+    <img src={base + 'closed.webp'} srcset={`${base}closed-s.webp 720w, ${base}closed.webp 1200w`} sizes="(min-width: 900px) 40vw, 60vw" width="1200" height="1200" loading="lazy" decoding="async" alt="" />
+  </div>
+  <div class="book-in">
+    <h2>Get your house back to 74°</h2>
+    <p>A diagnostic visit costs {visitFee}. If you approve the repair, that fee goes toward the work.</p>
+    <noscript><p>Enable JavaScript to preview a booking.</p></noscript>
     <form id="booking" novalidate autocomplete="off">
       <fieldset disabled aria-label="Sample request details">
       {fields.map((f) => (
@@ -28,19 +31,18 @@ const fields = [
         <label for="problem">AC problem (optional)</label>
         <select id="problem" name="problem">
           <option value="">Choose a symptom</option>
-          {faults.map((f) => <option value={f.id}>{f.symptom}</option>)}
+          {faults.map((f) => <option value={f.part}>{f.symptom}</option>)}
           <option value="other">Something else</option>
         </select>
       </div>
-      <div class="actions">
-        <button class="btn" type="submit">Preview request</button>
-        <button class="btn line" type="button" id="sample">Use sample details</button>
-      </div>
+      <button class="btn" type="submit">Preview request</button>
+      <p class="note">This is a demo, so nothing is sent or saved. <button class="text" type="button" id="sample">Fill in sample details</button></p>
       </fieldset>
     </form>
     <div class="done" id="done" tabindex="-1" hidden>
-      <h3>Preview only</h3>
-      <p>No request was sent. No visit was scheduled.</p><p id="recap"></p>
+      <h3>This is where the request would go out</h3>
+      <p id="recap"></p>
+      <p>Nothing was sent and no visit was scheduled.</p>
       <button class="btn line" type="button" id="again">Change the details</button>
     </div>
   </div>

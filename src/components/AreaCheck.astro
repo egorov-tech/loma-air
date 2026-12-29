@@ -3,11 +3,11 @@ import type { CityPage } from '../data/pages';
 interface Props { page: CityPage; phone: string }
 const { page, phone } = Astro.props;
 ---
-<section class="wrap area" id="area" data-zips={page.areas.flatMap((a) => a.zips).join(' ')} data-phone={phone}>
+<section class="area" id="area" data-zips={page.areas.flatMap((a) => a.zips).join(' ')} data-phone={phone}>
   <div>
-    <h2>Check your service area</h2>
+    <h2>Do we drive to you?</h2>
     <form class="zip" novalidate>
-      <label for="zip">Your ZIP code</label>
+      <label for="zip">ZIP code</label>
       <div class="zip-row">
         <input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" aria-describedby="zip-out" />
         <button class="btn" type="submit">Check</button>

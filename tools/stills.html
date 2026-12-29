@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>wait</title><canvas id="c"></canvas>
+<script type="module">
+  import * as THREE from 'three';
+  import { createStage } from '../src/scene/stage.ts';
+  import { poses } from '../src/scene/poses.ts';
+  const stage = createStage(c, { samples: 256, shadow: 4096, maxRatio: 1 });
+  window.still = async (name, size) => {
+    const p = poses[name];
+    stage.resize(size, size);
+    stage.draw({ cam: new THREE.Vector3(...p.cam), at: new THREE.Vector3(...p.at), fov: p.fov, explode: p.explode, mark: p.mark ? { [p.mark]: 1 } : {}, box: { x: 0, y: 0, size }, yaw: 0 });
+    while (stage.refine());
+    return [c.toDataURL('image/png'), stage.info().triangles, stage.info().calls];
+  };
+  document.title = 'ready';
+</script>
