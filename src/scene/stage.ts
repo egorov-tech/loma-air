@@ -15,7 +15,7 @@ export interface View {
   yaw: number;
 }
 
-const SUN = new THREE.Vector3(-4, 6.2, 4.4).normalize();
+const SUN = new THREE.Vector3(2.6, 6.2, 5.2).normalize();
 const quadVertex = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
 
 /** Softboxes around the unit. Small enough to build at runtime, so no environment file is downloaded. */
@@ -37,9 +37,9 @@ function studio(gl: THREE.WebGLRenderer) {
     room.add(o);
   };
   lamp(5, 3, 7, -5, 5, 3.5);
-  lamp(1.2, 6, 5, 6, 2, 3);
+  lamp(1.2, 6, 8, 6, 2, 3);
   lamp(6, 1, 4, 0, 6, -5);
-  lamp(0.7, 5, 6, -6.5, 1.5, -1);
+  lamp(0.7, 5, 9, -6.5, 1.5, -1);
   const pmrem = new THREE.PMREMGenerator(gl);
   const map = pmrem.fromScene(room, 0.02).texture;
   pmrem.dispose();
@@ -67,7 +67,7 @@ export function createStage(canvas: HTMLCanvasElement, { samples = 64, shadow = 
 
   const scene = new THREE.Scene();
   scene.environment = studio(gl);
-  scene.environmentIntensity = 0.72;
+  scene.environmentIntensity = 0.52;
   const unit = buildUnit();
   scene.add(unit.root);
 
@@ -125,7 +125,7 @@ export function createStage(canvas: HTMLCanvasElement, { samples = 64, shadow = 
         gl_FragColor=vec4(a>0.?c.rgb/a:vec3(0.),1.);
         #include <tonemapping_fragment>
         vec3 v=gl_FragColor.rgb;
-        v=pow(max(mix(vec3(dot(v,vec3(.2126,.7152,.0722))),v,1.28),0.),vec3(1.1));
+        v=pow(max(mix(vec3(dot(v,vec3(.2126,.7152,.0722))),v,1.28),0.),vec3(1.14));
         gl_FragColor=vec4(v,1.);
         #include <colorspace_fragment>
         gl_FragColor=vec4(gl_FragColor.rgb*a,a);

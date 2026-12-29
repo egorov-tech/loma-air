@@ -35,7 +35,7 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
     <meta property="og:description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
     {canonical && <meta property="og:url" content={canonical} />}
-    {Astro.site && <meta property="og:image" content={new URL(base + 'closed.webp', Astro.site).href} />}
+    {Astro.site && <meta property="og:image" content={new URL(base + 'closed.webp?v=2', Astro.site).href} />}
     <link rel="icon" href={base + 'favicon.svg'} type="image/svg+xml" />
     <script type="application/ld+json" set:html={JSON.stringify({
       '@context': 'https://schema.org', '@type': 'WebPage',
